@@ -2,7 +2,7 @@
 
 | Requirement | Demo feature | Code path | Evidence |
 |---|---|---|---|
-| Images and descriptions | Report form details and item visual placeholders | `src/App.tsx`, `src/domain.ts` | UI flow; actual image upload is not implemented |
+| Images and descriptions | Report form details and optional browser-local photos | `src/App.tsx`, `src/domain.ts` | Type/size checked, resized and re-encoded in-browser; no network upload or durable storage |
 | Time | ISO report timestamps, elapsed-time score | `src/domain.ts` | `scorePair` |
 | Location | Venue zone selection, venue-specific shortest walking paths, and proximity score | `src/App.tsx`, `src/domain.ts` | `zonesForVenue`, `walkingMinutesBetween`, `scorePair`; tests cover campus and event paths |
 | Autonomous potential matches | Deterministic ranked candidates | `src/domain.ts` | `rankMatches`, `src/domain.test.ts` |

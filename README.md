@@ -1,13 +1,13 @@
 # Foundry · Lost & Found Detective
 
-A privacy-first lost-and-found matching desk for campuses, public spaces and events. This repository currently contains a working local demo: reports, deterministic matching, hidden-clue verification, agent activity, venue operations and human-confirmed handover.
+A privacy-first lost-and-found matching desk for campuses, public spaces and events. This repository currently contains a working local demo: reports with optional browser-local photos, deterministic matching, hidden-clue verification, agent activity, venue operations and simulated human-confirmed handover.
 
 ## Run it
 
 Requires Node.js 20+ and npm.
 
 ```sh
-npm install
+npm ci
 make demo
 ```
 
@@ -23,7 +23,7 @@ flowchart LR
   D --> E[Private ownership challenge]
   E -->|Verified| F[One-time handover code]
   F --> G[Human confirms transfer]
-  G --> H[Receipt + audit event]
+  G --> H[Session-only demo receipt]
   C -. each step .-> T[Accessible agent trace]
 ```
 
@@ -32,12 +32,12 @@ flowchart LR
 - `src/domain.ts` holds typed reports, venue-specific walking graphs, deterministic scoring and demo fixtures. Nearby-zone candidates receive a shortest-path walking-time explanation.
 - `src/App.tsx` composes accessible user journeys, in-memory state, admin views and the mock trace.
 - `src/styles.css` provides responsive styling, focus states and reduced-motion handling.
-- `backend/app` is the planned service boundary; see the architecture and security notes before wiring a production datastore.
+- `backend/app` contains a validated FastAPI mock API and agent/provider scaffolding; connect durable storage and authorization before production use.
 - `docs/` records the trust boundary, accessible interaction requirements, demo flow and [rubric evidence scorecard](docs/QUALITY_SCORECARD.md).
 
 ## Demo interactions
 
-1. From Overview, open **Review match** on the sage bottle. Try an incorrect private clue to see the flagged claim, then reopen the match and enter `small moon engraving` to pass.
+1. From Overview, open **Review match** on the sage bottle. For the successful path, enter `small moon engraving under the lid`. To see the fraud pause, reload the page first, then submit an incorrect clue; the same case stays paused for the rest of that browser session.
 2. Use **I lost something** or **Log a found item** to add a report. It is immediately included in local match ranking.
 3. In either report form, choose a venue zone; the location helper explains that zones use estimated walking paths and no exact GPS is collected. Match cards show the estimated walk between zones.
 4. Open **Operations** to see hotspot and lifecycle views and export the report register as CSV.
@@ -49,7 +49,7 @@ flowchart LR
 
 ## What is simulated
 
-The app intentionally defaults to deterministic local data. It does not yet provide production authentication, durable persistence, actual image analysis/redaction, email/SMS delivery, cryptographic PIN storage, real audit immutability, or multi-tenant authorization. The quality page and [Security](docs/SECURITY.md) call these out. Do not use this demo to store real personal or sensitive information.
+The app intentionally defaults to deterministic local data. Optional report photos are type/size checked, resized and re-encoded in the browser, then kept in browser memory; the prototype does not upload them. Re-encoding strips metadata, but it does not detect or redact faces or documents. It does not yet provide production authentication, durable persistence, actual image analysis/redaction, email/SMS delivery, cryptographic PIN storage, real audit immutability, or multi-tenant authorization. The quality page and [Security](docs/SECURITY.md) call these out. Do not use this demo to store real personal or sensitive information.
 
 ## License
 

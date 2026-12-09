@@ -1,10 +1,12 @@
 // @vitest-environment jsdom
 import '@testing-library/jest-dom/vitest';
-import { render, screen } from '@testing-library/react';
+import { cleanup, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import axe from 'axe-core';
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it } from 'vitest';
 import App from './App';
+
+afterEach(cleanup);
 
 describe('accessibility smoke checks', () => {
   document.documentElement.lang = 'en';
@@ -22,5 +24,7 @@ describe('accessibility smoke checks', () => {
     const dialog = screen.getByRole('dialog', { name: 'Log a found item' });
     expect(dialog).toBeInTheDocument();
     expect(screen.getByLabelText('What is it?')).toBeInTheDocument();
+    const result = await axe.run(dialog, { runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21aa'] } });
+    expect(result.violations.map((violation) => `${violation.id}: ${violation.help}`)).toEqual([]);
   });
 });

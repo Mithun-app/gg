@@ -25,3 +25,8 @@ body{background:radial-gradient(ellipse at 65% 0%,#ffffff 0%,#f4f7f4 50%,#edf2ee
 .modal{box-shadow:0 28px 70px rgba(25,48,36,.25),0 2px 0 #fff inset}
 .venue-picker,.offline-card,.pin-section,.quality-hero{box-shadow:0 2px 0 rgba(255,255,255,.8) inset,0 5px 14px rgba(39,70,50,.055)}
 @media(prefers-reduced-motion:reduce){.panel,.stat-card,.match-card,.mini-match,.button{transition:none}}
+
+.demo-metrics-note{margin:-8px 0 14px;color:#6d7c72;font-size:11px;font-weight:600;letter-spacing:.02em}.demo-metrics-note:before{content:'•';color:#73a987;margin-right:7px}
+
+.receipt-summary{margin-top:12px;line-height:1.5}
+.modal label input[type=file]{padding:7px 9px;font-size:10px}.photo-error,.photo-ready{display:block;margin-top:5px;font-size:10px;line-height:1.4}.photo-error{color:#a13a31}.photo-ready{color:#267b62;font-weight:700}.report-emoji img{width:100%;height:100%;object-fit:cover;border-radius:inherit}.item-illustration span:has(img){position:absolute;inset:0;display:block}.item-illustration span img{width:100%;height:100%;object-fit:cover;filter:none}

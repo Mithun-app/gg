@@ -2,11 +2,11 @@
 
 ## Frontend
 
-- `src/domain.test.ts` checks deterministic ranking, venue penalties and the seeded fixture set.
-- `src/App.test.tsx` exercises lost-item intake and the private-clue verification/fraud path.
+- `src/domain.test.ts` checks deterministic ranking, venue penalties, report-specific private-clue matching and the seeded fixture set.
+- `src/App.test.tsx` exercises lost-item intake, unsupported photo rejection, report-specific private-clue verification, repeat-claim pause, operational counts, and demo handover confirmation.
 - `src/accessibility.test.tsx` runs axe WCAG 2.0/2.1 A/AA smoke checks on the overview and verifies the report dialog's accessible name and form label.
 
-Run `npm test`, `npm run lint` and `npm run build`. The frontend suite currently contains 9 tests across 3 files.
+Run `npm test`, `npm run lint` and `npm run build`. The frontend suite currently contains 13 tests across 3 files.
 
 ## Backend
 

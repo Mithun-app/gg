@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { ItemReport, rankMatches, scorePair, seedReports, makeFixtures, walkingMinutesBetween } from './domain';
+import { ItemReport, matchesPrivateClue, rankMatches, scorePair, seedReports, makeFixtures, walkingMinutesBetween } from './domain';
 
 describe('deterministic matching', () => {
   it('ranks a micro-feature match above a visually similar unrelated item', () => {
@@ -14,6 +14,12 @@ describe('deterministic matching', () => {
     const lost = seedReports[0];
     const found: ItemReport = { ...seedReports[1], venue: 'City Arts Week' };
     expect(scorePair(lost, found).score).toBeLessThan(scorePair(lost, seedReports[1]).score);
+  });
+
+  it('requires the actual private clue words and rejects broad keyword guesses', () => {
+    expect(matchesPrivateClue('small moon engraving under lid', seedReports[0].privateClue ?? '')).toBe(true);
+    expect(matchesPrivateClue('moonlight scratch', seedReports[0].privateClue ?? '')).toBe(false);
+    expect(matchesPrivateClue('silver mark', seedReports[0].privateClue ?? '')).toBe(false);
   });
 
   it('creates 40 seeded report records including both venues', () => {

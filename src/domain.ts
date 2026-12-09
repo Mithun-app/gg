@@ -18,6 +18,7 @@ export interface ItemReport {
   initials: string;
   privateClue?: string;
   image: string;
+  photoDataUrl?: string;
 }
 
 export interface MatchResult {
@@ -93,6 +94,15 @@ export function zonesForVenue(venue: string): string[] {
 }
 
 const tokens = (value: string): Set<string> => new Set(value.toLowerCase().split(/[^a-z0-9]+/).filter(Boolean));
+
+/** Match an owner's response against every informative word in their private clue. */
+export function matchesPrivateClue(answer: string, clue: string): boolean {
+  const ignored = new Set(['a', 'an', 'the', 'is', 'it', 'there', 'on', 'in', 'under', 'of', 'with', 'my', 'this', 'that']);
+  const meaningful = (value: string): Set<string> => new Set([...tokens(value)].filter((word) => word.length > 2 && !ignored.has(word)));
+  const expected = meaningful(clue);
+  const response = meaningful(answer);
+  return expected.size > 0 && [...expected].every((word) => response.has(word));
+}
 
 /** Deterministic, explainable baseline for pairing lost and found reports. */
 export function scorePair(lost: ItemReport, found: ItemReport): MatchResult {
