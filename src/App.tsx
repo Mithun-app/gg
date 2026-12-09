@@ -5,6 +5,7 @@ import {
   MapPin, Menu, Package, Plus, Search, ShieldCheck, Sparkles, X,
 } from 'lucide-react';
 import { ItemReport, MatchResult, matchesPrivateClue, rankMatches, seedReports, zonesForVenue } from './domain';
+import { prepareItemPhoto } from './photo';
 
 type View = 'overview' | 'reports' | 'matches' | 'handover' | 'admin' | 'quality';
 
@@ -21,31 +22,6 @@ const stamp = (iso: string): string => {
   return minutes < 60 ? `${minutes}m ago` : minutes < 1440 ? `${Math.floor(minutes / 60)}h ago` : `${Math.floor(minutes / 1440)}d ago`;
 };
 
-
-async function prepareItemPhoto(file: File): Promise<string> {
-  const supportedTypes = new Set(['image/jpeg', 'image/png', 'image/webp']);
-  if (!supportedTypes.has(file.type)) throw new Error('Choose a JPG, PNG, or WebP image.');
-  if (file.size > 5 * 1024 * 1024) throw new Error('Choose an image smaller than 5 MB.');
-  const objectUrl = URL.createObjectURL(file);
-  try {
-    const image = new Image();
-    await new Promise<void>((resolve, reject) => {
-      image.onload = () => resolve();
-      image.onerror = () => reject(new Error('This image could not be opened.'));
-      image.src = objectUrl;
-    });
-    const scale = Math.min(1, 1280 / Math.max(image.naturalWidth, image.naturalHeight));
-    const canvas = document.createElement('canvas');
-    canvas.width = Math.max(1, Math.round(image.naturalWidth * scale));
-    canvas.height = Math.max(1, Math.round(image.naturalHeight * scale));
-    const context = canvas.getContext('2d');
-    if (!context) throw new Error('Image processing is unavailable in this browser.');
-    context.drawImage(image, 0, 0, canvas.width, canvas.height);
-    return canvas.toDataURL('image/jpeg', 0.82);
-  } finally {
-    URL.revokeObjectURL(objectUrl);
-  }
-}
 
 function App() {
   const [view, setView] = useState<View>('overview');

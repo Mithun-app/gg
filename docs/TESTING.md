@@ -6,11 +6,11 @@
 - `src/App.test.tsx` exercises lost-item intake, unsupported photo rejection, report-specific private-clue verification, repeat-claim pause, operational counts, and demo handover confirmation.
 - `src/accessibility.test.tsx` runs axe WCAG 2.0/2.1 A/AA smoke checks on the overview and verifies the report dialog's accessible name and form label.
 
-Run `npm test`, `npm run lint` and `npm run build`. The frontend suite currently contains 13 tests across 3 files.
+Run `npm test`, `npm run lint` and `npm run build`. The frontend suite currently contains 15 tests across 4 files, including image-format/size rejection and the local re-encoding path.
 
 ## Backend
 
-Run `python3 -m pytest backend/tests --cov=app --cov-report=term-missing --cov-fail-under=85`. The current suite contains 9 tests and measured 94.58% statement coverage in the local run. CI enforces the 85% minimum.
+Run `python3 -m pytest backend/tests --cov=app --cov-report=term-missing --cov-fail-under=85`. The current suite contains 12 tests and measured 94.53% statement coverage in the local run. CI enforces the 85% minimum.
 
 ## Limits
 

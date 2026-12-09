@@ -3,6 +3,7 @@
 from collections import defaultdict, deque
 from datetime import datetime, timezone
 import os
+import re
 from time import monotonic
 from typing import Deque, Dict, Optional
 from uuid import uuid4
@@ -29,11 +30,14 @@ app.add_middleware(
 
 RATE_LIMIT = 20
 RATE_WINDOW_SECONDS = 60
+MAX_RATE_LIMIT_BUCKETS = 2048
 report_requests: Dict[str, Deque[float]] = defaultdict(deque)
 
 
 class ReportIn(BaseModel):
     """Public report intake; private clue is accepted but never returned."""
+
+    model_config = {"str_strip_whitespace": True}
 
     kind: str = Field(pattern="^(lost|found)$")
     category: str = Field(min_length=1, max_length=64)
@@ -65,21 +69,35 @@ reports: list[ReportOut] = []
 
 @app.middleware("http")
 async def security_middleware(request: Request, call_next) -> Response:
-    """Attach a request ID, basic hardening headers and anonymous intake limit."""
-    request_id = request.headers.get("x-request-id", str(uuid4()))[:128]
+    """Attach hardened response headers and bound anonymous intake work."""
+    candidate_id = request.headers.get("x-request-id", "")
+    request_id = candidate_id if re.fullmatch(r"[A-Za-z0-9._-]{1,64}", candidate_id) else str(uuid4())
+    response: Optional[Response] = None
+
     if request.method == "POST" and request.url.path == "/reports":
         client = request.client.host if request.client else "unknown"
-        bucket = report_requests[f"{client}:/reports"]
+        bucket_key = f"{client}:/reports"
         now = monotonic()
-        while bucket and bucket[0] <= now - RATE_WINDOW_SECONDS:
-            bucket.popleft()
-        if len(bucket) >= RATE_LIMIT:
-            response = Response(status_code=429, content="Too many reports. Try again shortly.")
-        else:
-            bucket.append(now)
-            response = await call_next(request)
-    else:
+        if bucket_key not in report_requests and len(report_requests) >= MAX_RATE_LIMIT_BUCKETS:
+            cutoff = now - RATE_WINDOW_SECONDS
+            expired = [key for key, values in report_requests.items() if not values or values[-1] <= cutoff]
+            for key in expired:
+                report_requests.pop(key, None)
+            if len(report_requests) >= MAX_RATE_LIMIT_BUCKETS:
+                response = Response(status_code=429, content="Report intake is busy. Try again shortly.")
+        if response is None:
+            bucket = report_requests[bucket_key]
+            while bucket and bucket[0] <= now - RATE_WINDOW_SECONDS:
+                bucket.popleft()
+            if len(bucket) >= RATE_LIMIT:
+                response = Response(status_code=429, content="Too many reports. Try again shortly.")
+            else:
+                bucket.append(now)
+
+    if response is None:
         response = await call_next(request)
+    if response.status_code == 429:
+        response.headers["Retry-After"] = str(RATE_WINDOW_SECONDS)
     response.headers["X-Request-ID"] = request_id
     response.headers["X-Content-Type-Options"] = "nosniff"
     response.headers["Referrer-Policy"] = "no-referrer"
