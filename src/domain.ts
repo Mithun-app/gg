@@ -23,6 +23,7 @@ export interface ItemReport {
 export interface MatchResult {
   report: ItemReport;
   score: number;
+  walkingMinutes: number | null;
   tier: 'Strong match' | 'Review';
   reasons: string[];
 }
@@ -51,7 +52,45 @@ export const seedReports: ItemReport[] = [
   { id: 'LF-2023', kind: 'found', category: 'Electronics', title: 'White USB-C charger', brand: 'Anker', color: 'White', features: ['small crack by prongs'], zone: 'Student center', venue: 'Northstar University', at: ago(385), description: 'Compact white charger found near the student center.', status: 'reported', initials: 'DS', image: '🔌' },
 ];
 
-export const zones = ['Library steps', 'Cedar café', 'East gym', 'Science hall', 'Student center', 'West quad', 'Gallery entrance'];
+export const zones = ['Library steps', 'Cedar café', 'East gym', 'Science hall', 'Student center', 'West quad', 'Gallery entrance', 'Main stage', 'Food court', 'Info booth'];
+
+const campusPaths: Record<string, Record<string, number>> = {
+  'Library steps': { 'West quad': 3, 'Cedar café': 4, 'Science hall': 5, 'Student center': 6 },
+  'West quad': { 'Library steps': 3, 'Student center': 5 },
+  'Cedar café': { 'Library steps': 4, 'Student center': 4, 'East gym': 8 },
+  'Science hall': { 'Library steps': 5, 'Student center': 5 },
+  'Student center': { 'Library steps': 6, 'West quad': 5, 'Cedar café': 4, 'Science hall': 5, 'East gym': 7 },
+  'East gym': { 'Cedar café': 8, 'Student center': 7 },
+};
+const eventPaths: Record<string, Record<string, number>> = {
+  'Gallery entrance': { 'Main stage': 3, 'Food court': 4, 'Info booth': 2 },
+  'Main stage': { 'Gallery entrance': 3, 'Food court': 3 },
+  'Food court': { 'Gallery entrance': 4, 'Main stage': 3, 'Info booth': 3 },
+  'Info booth': { 'Gallery entrance': 2, 'Food court': 3 },
+};
+
+/** Shortest estimated walking time through the selected venue's zone graph. */
+export function walkingMinutesBetween(start: string, end: string, venue: Venue): number | null {
+  if (start === end) return 0;
+  const graph = venue === 'City Arts Week' ? eventPaths : campusPaths;
+  const distances = new Map<string, number>([[start, 0]]);
+  const visited = new Set<string>();
+  while (true) {
+    const next = [...distances.entries()].filter(([zone]) => !visited.has(zone)).sort((a, b) => a[1] - b[1])[0];
+    if (!next) return null;
+    const [zone, minutes] = next;
+    if (zone === end) return minutes;
+    visited.add(zone);
+    for (const [neighbor, time] of Object.entries(graph[zone] ?? {})) {
+      const candidate = minutes + time;
+      if (candidate < (distances.get(neighbor) ?? Infinity)) distances.set(neighbor, candidate);
+    }
+  }
+}
+
+export function zonesForVenue(venue: string): string[] {
+  return venue === 'City Arts Week' ? ['Gallery entrance', 'Main stage', 'Food court', 'Info booth'] : zones.filter((zone) => zone !== 'Main stage' && zone !== 'Food court' && zone !== 'Info booth');
+}
 
 const tokens = (value: string): Set<string> => new Set(value.toLowerCase().split(/[^a-z0-9]+/).filter(Boolean));
 
@@ -63,17 +102,19 @@ export function scorePair(lost: ItemReport, found: ItemReport): MatchResult {
     lost.features.some((x) => found.features.some((y) => tokens(x).has([...tokens(y)][0] ?? '')))].filter(Boolean).length;
   const shared = [...tokens(`${lost.description} ${lost.features.join(' ')}`)].filter((word) => word.length > 3 && tokens(`${found.description} ${found.features.join(' ')}`).has(word));
   const elapsedMinutes = Math.abs(new Date(lost.at).getTime() - new Date(found.at).getTime()) / 60_000;
-  const sameZone = lost.zone === found.zone;
-  let score = 34 + attrs * 8 + Math.min(shared.length, 4) * 3 + (sameZone ? 12 : 4) + Math.max(0, 12 - elapsedMinutes / 30);
+  const walkingMinutes = walkingMinutesBetween(lost.zone, found.zone, lost.venue);
+  const locationPoints = walkingMinutes === null ? -12 : walkingMinutes === 0 ? 12 : Math.max(-8, 8 - walkingMinutes * 2);
+  let score = 34 + attrs * 8 + Math.min(shared.length, 4) * 3 + locationPoints + Math.max(0, 12 - elapsedMinutes / 30);
   if (lost.venue !== found.venue) score -= 28;
   score = Math.max(0, Math.min(99, Math.round(score)));
   if (same(lost.brand, found.brand)) reasons.push(`Same brand · ${lost.brand}`);
   if (same(lost.color, found.color)) reasons.push(`Same colour · ${lost.color}`);
   const feature = lost.features.find((x) => found.features.includes(x));
   if (feature) reasons.push(`Micro-detail · ${feature}`);
-  if (sameZone) reasons.push(`Same zone · ${lost.zone}`);
+  if (walkingMinutes === 0) reasons.push(`Same zone · ${lost.zone}`);
+  else if (walkingMinutes !== null) reasons.push(`Nearby zone · ${walkingMinutes} min walk`);
   if (elapsedMinutes < 90) reasons.push(`${Math.round(elapsedMinutes)} min apart`);
-  return { report: found, score, tier: score >= 74 ? 'Strong match' : 'Review', reasons };
+  return { report: found, score, walkingMinutes, tier: score >= 74 ? 'Strong match' : 'Review', reasons };
 }
 
 export function rankMatches(lost: ItemReport, reports: ItemReport[]): MatchResult[] {

@@ -14,7 +14,7 @@ flowchart TB
 
 ## Service boundary
 
-`backend/app/domain.py` contains the pure scoring core; `backend/app/agents.py` defines typed `CaseState`, independent workflow agents and a safe mock orchestrator. `backend/app/main.py` exposes a small validated FastAPI reports/health boundary. It is in-memory and is not yet wired to the orchestration service or a durable datastore. The next slice should introduce repositories and durable persistence. Scoring and zone/time calculations remain pure domain functions. LLM and embedding providers are interfaces; the deterministic provider remains the default for local development.
+`backend/app/domain.py` contains the pure scoring core; `backend/app/agents.py` defines typed `CaseState`, independent workflow agents and a safe mock orchestrator. `backend/app/main.py` exposes a small validated FastAPI reports/health boundary. It is in-memory and is not yet wired to the orchestration service or a durable datastore. The next slice should introduce repositories and durable persistence. Scoring and zone/time calculations remain pure domain functions. The browser demo includes separate campus and event graphs; shortest-path walking minutes adjust location score and appear in match reasons. LLM and embedding providers are interfaces; the deterministic provider remains the default for local development.
 
 ## Key records
 

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { ItemReport, rankMatches, scorePair, seedReports, makeFixtures } from './domain';
+import { ItemReport, rankMatches, scorePair, seedReports, makeFixtures, walkingMinutesBetween } from './domain';
 
 describe('deterministic matching', () => {
   it('ranks a micro-feature match above a visually similar unrelated item', () => {
@@ -20,5 +20,18 @@ describe('deterministic matching', () => {
     const reports = [...seedReports, ...makeFixtures()];
     expect(reports).toHaveLength(40);
     expect(new Set(reports.map((report) => report.venue))).toEqual(new Set(['Northstar University', 'City Arts Week']));
+  });
+});
+
+
+describe('venue walking graph', () => {
+  it('uses the shortest campus walking path to score nearby zones', () => {
+    expect(walkingMinutesBetween('Library steps', 'West quad', 'Northstar University')).toBe(3);
+    expect(walkingMinutesBetween('Library steps', 'East gym', 'Northstar University')).toBe(12);
+  });
+
+  it('keeps separate venue graphs isolated', () => {
+    expect(walkingMinutesBetween('Library steps', 'Gallery entrance', 'Northstar University')).toBeNull();
+    expect(walkingMinutesBetween('Gallery entrance', 'Main stage', 'City Arts Week')).toBe(3);
   });
 });

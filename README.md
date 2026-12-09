@@ -29,7 +29,7 @@ flowchart LR
 
 ## Architecture
 
-- `src/domain.ts` holds the typed report, venue, deterministic scoring and demo fixtures.
+- `src/domain.ts` holds typed reports, venue-specific walking graphs, deterministic scoring and demo fixtures. Nearby-zone candidates receive a shortest-path walking-time explanation.
 - `src/App.tsx` composes accessible user journeys, in-memory state, admin views and the mock trace.
 - `src/styles.css` provides responsive styling, focus states and reduced-motion handling.
 - `backend/app` is the planned service boundary; see the architecture and security notes before wiring a production datastore.
@@ -39,8 +39,9 @@ flowchart LR
 
 1. From Overview, open **Review match** on the sage bottle. Try an incorrect private clue to see the flagged claim, then reopen the match and enter `small moon engraving` to pass.
 2. Use **I lost something** or **Log a found item** to add a report. It is immediately included in local match ranking.
-3. Open **Operations** to see hotspot and lifecycle views and export the report register as CSV.
-4. Open **Quality & trust** to see demo boundaries and the statement-to-feature mapping.
+3. In either report form, choose a venue zone; the location helper explains that zones use estimated walking paths and no exact GPS is collected. Match cards show the estimated walk between zones.
+4. Open **Operations** to see hotspot and lifecycle views and export the report register as CSV.
+5. Open **Quality & trust** to see demo boundaries and the statement-to-feature mapping.
 
 ## Local scorer benchmark
 
