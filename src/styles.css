@@ -7,3 +7,21 @@
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
 
 .location-hint{display:flex;align-items:center;gap:5px;color:#718b79;font-size:8px;font-weight:400!important;line-height:1.45}
+
+/* Dimensional Foundry theme */
+:root{--shadow:0 14px 30px rgba(33,54,45,.09)}
+body{background:radial-gradient(ellipse at 65% 0%,#ffffff 0%,#f4f7f4 50%,#edf2ee 100%);perspective:1400px}
+.sidebar{box-shadow:8px 0 28px rgba(33,54,45,.055)}
+.panel,.stat-card,.match-card,.mini-match,.action-banner{box-shadow:0 2px 0 rgba(255,255,255,.95) inset,0 1px 2px rgba(27,52,39,.045),0 10px 24px rgba(36,63,48,.055);transform:translateZ(0);transition:transform .22s ease,box-shadow .22s ease}
+.stat-card:hover,.match-card:hover,.mini-match:hover,.panel:hover{transform:translateY(-3px);box-shadow:0 2px 0 #fff inset,0 15px 28px rgba(36,63,48,.11)}
+.button{box-shadow:0 2px 0 rgba(255,255,255,.42) inset,0 3px 7px rgba(28,62,45,.09);transition:transform .16s ease,box-shadow .16s ease,background .16s ease}
+.button:hover{transform:translateY(-2px);box-shadow:0 4px 0 rgba(255,255,255,.35) inset,0 7px 13px rgba(28,62,45,.14)}
+.button:active{transform:translateY(1px);box-shadow:0 1px 2px rgba(28,62,45,.12)}
+.brand-mark,.stat-icon,.banner-icon,.mini-item-icon,.handover-icon,.quality-seal,.trace-dot,.hotspot{box-shadow:0 3px 8px rgba(35,67,49,.13),0 1px 0 rgba(255,255,255,.7) inset}
+.item-illustration{box-shadow:inset 0 2px 6px rgba(40,65,48,.06),0 4px 8px rgba(40,65,48,.035)}
+.item-illustration span{transform:translateY(-2px) rotate(-5deg);filter:drop-shadow(0 9px 5px rgba(32,54,42,.2))}
+.match-connector{box-shadow:0 3px 8px rgba(34,70,49,.1)}
+.hotspot-map{box-shadow:inset 0 2px 7px rgba(35,58,44,.08),0 1px 0 #fff}
+.modal{box-shadow:0 28px 70px rgba(25,48,36,.25),0 2px 0 #fff inset}
+.venue-picker,.offline-card,.pin-section,.quality-hero{box-shadow:0 2px 0 rgba(255,255,255,.8) inset,0 5px 14px rgba(39,70,50,.055)}
+@media(prefers-reduced-motion:reduce){.panel,.stat-card,.match-card,.mini-match,.button{transition:none}}

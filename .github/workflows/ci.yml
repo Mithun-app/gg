@@ -21,4 +21,4 @@ jobs:
         with:
           python-version: '3.12'
       - run: pip install -r backend/requirements.txt
-      - run: pytest backend/tests
+      - run: pytest backend/tests --cov=app --cov-report=term-missing --cov-fail-under=85

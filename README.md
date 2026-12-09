@@ -11,7 +11,7 @@ npm install
 make demo
 ```
 
-Open the local URL printed by Vite. No API key or network connection is needed for matching. `make build`, `make test` and `make lint` are also available.
+In VS Code, use **Terminal → Run Task → Foundry: Start prototype**. Then open **Command Palette → Simple Browser: Show** and enter the local URL printed by Vite (usually `http://localhost:5173/`). Use **Foundry: Verify** from Run Task for build, tests, and lint. No API key or network connection is needed for matching. `make build`, `make test` and `make lint` are also available.
 
 ## Product flow
 
@@ -33,7 +33,7 @@ flowchart LR
 - `src/App.tsx` composes accessible user journeys, in-memory state, admin views and the mock trace.
 - `src/styles.css` provides responsive styling, focus states and reduced-motion handling.
 - `backend/app` is the planned service boundary; see the architecture and security notes before wiring a production datastore.
-- `docs/` records the trust boundary, accessible interaction requirements, demo flow and requirement mapping.
+- `docs/` records the trust boundary, accessible interaction requirements, demo flow and [rubric evidence scorecard](docs/QUALITY_SCORECARD.md).
 
 ## Demo interactions
 
@@ -45,7 +45,7 @@ flowchart LR
 
 ## Local scorer benchmark
 
-`python3 scripts/benchmark.py` scores each candidate without external model calls. One local run on the development machine measured **2.06 ms for 1k** candidates and **18.37 ms for 10k** candidates (about 0.002 ms per candidate). These are a smoke benchmark for the pure scorer, not production retrieval or end-to-end request latency.
+`python3 scripts/benchmark.py` scores each candidate without external model calls. A local smoke run measured about **2 ms for 1k** candidates and **18 ms for 10k** candidates (about 0.002 ms per candidate). These are a smoke benchmark for the pure scorer, not production retrieval or end-to-end request latency.
 
 ## What is simulated
 
