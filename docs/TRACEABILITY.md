@@ -1,0 +1,13 @@
+# Problem statement traceability
+
+| Requirement | Demo feature | Code path | Evidence |
+|---|---|---|---|
+| Images and descriptions | Report form details and item visual placeholders | `src/App.tsx`, `src/domain.ts` | UI flow; actual image upload is not implemented |
+| Time | ISO report timestamps, elapsed-time score | `src/domain.ts` | `scorePair` |
+| Location | Venue zone and zone match factor | `src/domain.ts` | `scorePair`, Operations hotspots |
+| Autonomous potential matches | Deterministic ranked candidates | `src/domain.ts` | `rankMatches`, `src/domain.test.ts` |
+| Ownership questions | Hidden clue verification demo | `src/App.tsx` | Modal challenge; server validation pending |
+| Notifications | In-app toast and trace feedback | `src/App.tsx` | Local only, no email/SMS |
+| Coordinated recovery | One-time-code screen and staff confirmation | `src/App.tsx` | Simulated handover flow |
+| Educational/public/event venues | Northstar campus and City Arts Week seed venues | `src/domain.ts` | venue selector and fixture test |
+| Human-in-the-loop | Staff confirmation needed in recovery | `src/App.tsx` | Recovery desk UI |

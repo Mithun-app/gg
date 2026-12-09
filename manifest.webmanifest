@@ -1,0 +1,9 @@
+{
+  "name": "Foundry Lost & Found",
+  "short_name": "Foundry",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#f7f8f6",
+  "theme_color": "#f7f8f6",
+  "description": "A trusted lost and found matching desk"
+}
